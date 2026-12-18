@@ -1,0 +1,16 @@
+# Example preset/config reference for rustingstrata serve.
+# Adjust paths and options for your model and hardware.
+#
+# The actual CLI flags depend on rustingstrata version; see:
+#   rustingstrata serve --help
+
+# Example serve command (for rc.conf or manual run):
+# rustingstrata serve \
+#   --model /usr/local/models/qwen4/Qwen4-35B-A3B-UD-Q4_K_M.gguf \
+#   --host 0.0.0.0 --port 8080 \
+#   --mtp 2
+
+# Notes (from operational memory):
+# - On AMD MI50 (gfx906, Vulkan) avoid too high parallelism; --parallel 4 is a practical ceiling.
+# - Do not combine conflicting --parallel and --mtp settings blindly; validate for your version.
+# - STRATA_KV_HOST=all can move KV cache to host RAM and free VRAM.

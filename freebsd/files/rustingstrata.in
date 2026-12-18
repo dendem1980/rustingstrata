@@ -1,0 +1,49 @@
+#!/bin/sh
+
+# PROVIDE: rustingstrata
+# REQUIRE: LOGIN NETWORKING
+# KEYWORD: shutdown
+#
+# Add the following lines to /etc/rc.conf to enable rustingstrata:
+#
+# rustingstrata_enable="YES"
+# rustingstrata_user="rustingstrata"          # optional, default: root
+# rustingstrata_group="rustingstrata"         # optional
+# rustingstrata_config="/usr/local/etc/rustingstrata/preset.toml"
+# rustingstrata_env_file="/usr/local/etc/rustingstrata/env"
+# rustingstrata_flags="serve --host 0.0.0.0 --port 8080 --model /usr/local/models/model.gguf"
+# rustingstrata_log="/var/log/rustingstrata.log"
+
+. /etc/rc.subr
+
+name="rustingstrata"
+rcvar=rustingstrata_enable
+desc="RustingStrata GGUF inference server"
+
+load_rc_config $name
+
+: ${rustingstrata_enable:="NO"}
+: ${rustingstrata_user:="root"}
+: ${rustingstrata_bin:="/usr/local/bin/rustingstrata"}
+: ${rustingstrata_flags:="serve --host 127.0.0.1 --port 8080"}
+: ${rustingstrata_log:="/var/log/rustingstrata.log"}
+: ${rustingstrata_env_file:="/usr/local/etc/rustingstrata/env"}
+
+pidfile="/var/run/${name}.pid"
+procname="${rustingstrata_bin}"
+command="/usr/sbin/daemon"
+command_args="-f -p ${pidfile} -o ${rustingstrata_log} -u ${rustingstrata_user} ${rustingstrata_bin} ${rustingstrata_flags}"
+
+start_precmd="${name}_prestart"
+
+rustingstrata_prestart()
+{
+    if [ -n "${rustingstrata_env_file}" ] && [ -r "${rustingstrata_env_file}" ]; then
+        # shellcheck disable=SC1090
+        . "${rustingstrata_env_file}"
+        export $(grep -E '^[A-Za-z_][A-Za-z0-9_]*=' "${rustingstrata_env_file}" | sed 's/=.*//' | xargs) || true
+    fi
+    install -o "${rustingstrata_user}" -m 0644 /dev/null "${rustingstrata_log}" 2>/dev/null || true
+}
+
+run_rc_command "$1"

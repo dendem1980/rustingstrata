@@ -1,0 +1,7 @@
+RustingStrata is a pure-Rust inference engine for GGUF models (Qwen,
+DeepSeek, GLM and related families). It provides CLI tools for model
+inspection, benchmarking and text generation, and an OpenAI-compatible
+HTTP server (serve) with streaming, tool calls and multi-model routing.
+
+This FreeBSD port builds the Vulkan-enabled binary and installs the
+rustingstrata command-line tool.

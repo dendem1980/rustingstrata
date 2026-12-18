@@ -1,0 +1,9 @@
+*.pkg
+*.tar.gz
+work/
+tmp/
+/tmp/
+/distinfo.generated
+*.bak
+*.swp
+.DS_Store
