@@ -1,6 +1,8 @@
 PORTNAME=	rustingstrata
-DISTVERSION=	1.8.6
+DISTVERSION=	g20261220
+PORTREVISION=	0
 CATEGORIES=	misc
+MASTER_SITES=	GH
 
 MAINTAINER=	denis@localhost
 COMMENT=	Pure-Rust inference engine for Qwen/DeepSeek/GLM GGUF models
@@ -10,33 +12,22 @@ LICENSE=	RSL10
 LICENSE_NAME=	RustingStrata License 1.0
 LICENSE_FILE=	${WRKSRC}/LICENSE.md
 LICENSE_PERMS=	dist-mirror pkg-mirror auto-accept no-pkg-sell
-
-LIB_DEPENDS=	libvulkan.so:graphics/vulkan-loader \
-		libshaderc_shared.so:graphics/shaderc \
-		libonig.so:devel/oniguruma
+# BUILD_DEPENDS=	rustc>=1.99.0:lang/rust
 
 USES=		cargo
 USE_GITHUB=	yes
 GH_ACCOUNT=	RustingStudio
 GH_PROJECT=	RustingStrata
-GH_TAGNAME=	v${DISTVERSION}
+GH_TAGNAME=	main
 
-# Cargo crates list is kept in Makefile.crates (regenerate via scripts/update-port.sh).
-.sinclude "${.CURDIR}/Makefile.crates"
-
-# The project ships a single binary: rustingstrata.
+LIB_DEPENDS=	libvulkan.so:graphics/vulkan-loader \
+		libshaderc_shared.so:graphics/shaderc \
+		libonig.so:devel/oniguruma
 PLIST_FILES=	bin/rustingstrata
 
-# If upstream archive/crate list drifts, refresh with:
-#   make makesum
-#   make cargo-crates > Makefile.crates
-# (or use scripts/update-port.sh from this repo)
-
-post-patch:
-	# keep a copy-paste friendly hint in build logs when patching is needed
-	@${ECHO_MSG} "===> Applying local FreeBSD patches (if any)"
-
 post-install:
-	@${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/rustingstrata
+	# 1.4.2 уже ставит bin/rustingstrata; старое имя strata поддерживаем для совместимости
+	@if [ -f ${STAGEDIR}${PREFIX}/bin/strata ]; then ${MV} ${STAGEDIR}${PREFIX}/bin/strata ${STAGEDIR}${PREFIX}/bin/rustingstrata; fi
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/rustingstrata
 
 .include <bsd.port.mk>
