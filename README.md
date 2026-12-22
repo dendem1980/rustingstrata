@@ -151,6 +151,21 @@ curl -s http://127.0.0.1:8080/health
 curl -s http://127.0.0.1:8080/v1/models
 ```
 
+## Бенчмарки (FreeBSD, Vulkan)
+
+Окружение:
+- GPU: AMD Instinct MI50 32GB (gfx906, Vulkan/RADV VEGA20)
+- Модель: `Qwen4-35B-A3B-UD-Q4_K_M` (Unsloth, UD Q4_K_M), запуск в конфигурации shard 1 + PLE (`--ple Qwen4-35B-A3B-engram-Q8_0.gguf_file`), как в сервисе
+- Команда: `rustingstrata bench --model .../Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --ple .../Qwen4-35B-A3B-engram-Q8_0.gguf_file --gpu --ctx 512 --chunk 512 --vram-margin 0 --reps 3`
+
+| Сборка (снапшот) | Версия | pp512 prefill, tok/s | pp512 decode (tg128), tok/s | pp4096 prefill, tok/s | pp4096 decode (tg128), tok/s |
+|---|---:|---:|---:|---:|---:|
+| g20261213 | 1.8.2 | 612.9 (524.8-658.5) | 69.6 (65.8-71.5) | 654.7 (653.6-656.1) | 64.2 (58.8-67.0) |
+| g20261217 | 1.8.5 | 653.7 (648.7-657.0) | 72.0 (71.8-72.2) | 654.0 (653.7-654.3) | 67.8 (67.7-67.9) |
+| g20261221 | 1.8.7 | 652.2 (647.3-655.5) | 77.1 (76.8-77.3) | 653.2 (652.7-653.7) | 72.1 (72.0-72.3) |
+
+Примечание: замер GPU-only (Vulkan). Decode растёт по версиям в этом режиме; prefill стабилен после g20261217.
+
 ## Заметки
 
 - На Vulkan (AMD gfx906/MI50) полезны `STRATA_KV_HOST=all`, ограничение `parallel`, настройка `mtp` (см. память/эксплуатационные заметки).
